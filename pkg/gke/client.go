@@ -32,7 +32,11 @@ func getServiceClientWithTokenSource(ctx context.Context, ts oauth2.TokenSource)
 }
 
 func GetTokenSource(ctx context.Context, credential string) (oauth2.TokenSource, error) {
-	ts, err := google.CredentialsFromJSON(ctx, []byte(credential), gkeapi.CloudPlatformScope)
+	if err := validateServiceAccountKey([]byte(credential)); err != nil {
+		return nil, err
+	}
+
+	ts, err := google.CredentialsFromJSONWithType(ctx, []byte(credential), google.ServiceAccount, gkeapi.CloudPlatformScope)
 	if err != nil {
 		return nil, err
 	}
